@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Tracker | AuraCal</title>
+    <meta name="description" content="Track your daily food intake with AuraCal's food tracker.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            align-items: flex-start;
+            padding-top: 2rem;
+        }
+
+        .tracker-container {
+            width: 100%;
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        /* Nav */
+        .tracker-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .tracker-nav-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .tracker-nav-back:hover {
+            color: #fff;
+        }
+
+        .tracker-nav-back svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .tracker-page-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .tracker-page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Quote */
+        .quote-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent);
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.25rem;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .quote-box svg {
+            color: var(--primary);
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+        }
+
+        .quote-box p {
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Mascot */
+        .mascot-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mascot-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+            opacity: 0.5;
+        }
+
+        .mascot-face {
+            font-size: 3rem;
+            margin-bottom: 0.75rem;
+            transition: transform 0.5s;
+            font-family: monospace;
+            color: var(--accent);
+        }
+
+        .mascot-face:hover {
+            transform: scale(1.1);
+        }
+
+        .mascot-status {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+        }
+
+        /* Stats Panel */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label.muted {
+            color: var(--text-muted);
+        }
+
+        .stats-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            font-family: var(--font-heading);
+            letter-spacing: -0.04em;
+            line-height: 1;
+        }
+
+        .stats-big .unit {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+
+        .stats-right {
+            text-align: right;
+        }
+
+        .stats-target {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        .goal-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .goal-tag svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Progress bar (tracker-specific, bigger) */
+        .tracker-progress-wrap {
+            margin-bottom: 1.5rem;
+        }
+
+        .tracker-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 0.5rem;
+        }
+
+        .tracker-progress-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .tracker-progress-pct {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .tracker-progress-track {
+            height: 14px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 999px;
+            padding: 3px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .tracker-progress-bar {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .tracker-progress-bar.over {
+            background: linear-gradient(90deg, #ef4444, #f97316);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Macro Row */
+        .macro-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .macro-mini {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+        }
+
+        .macro-mini-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+
+        .macro-mini-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        /* Training Log Blocks */
+        .logs-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .logs-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+        }
+
+        .blocks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .block-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .block-card:hover {
+            border-color: var(--glass-border-hover);
+        }
+
+        .block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .block-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .block-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .block-card:hover .block-icon-wrap {
+            transform: scale(1.08);
+        }
+
+        .block-icon-wrap svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .block-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .block-cals {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .block-add-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .block-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .block-add-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .block-items {
+            padding: 0.5rem 1.25rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .block-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .block-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .block-item-left svg {
+            color: var(--accent);
+            width: 12px;
+            height: 12px;
+        }
+
+        .block-item-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .block-item-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .block-item-cal {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .block-item-del {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            padding: 0.2rem;
+            transition: color 0.3s;
+        }
+
+        .block-item-del:hover {
+            color: #ef4444;
+        }
+
+        .block-item-del svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            padding: 1rem 1.75rem;
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 40;
+            font-family: var(--font-heading);
+        }
+
+        .fab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.5);
+        }
+
+        .fab:active {
+            transform: scale(0.97);
+        }
+
+        .fab svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .fab span {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        /* Search Overlay */
+        .search-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .search-overlay.hidden {
+            display: none;
+        }
+
+        .search-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .search-modal {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 480px;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 80vh;
+            border: 1px solid var(--glass-border);
+        }
+
+        .search-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .search-header-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        .search-header-sub {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .search-close {
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-close:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .search-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-input-wrap {
+            padding: 1rem 1.5rem;
+            position: relative;
+        }
+
+        .search-input-wrap>svg {
+            position: absolute;
+            left: 2.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            width: 18px;
+            height: 18px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem 0.75rem 1.5rem;
+        }
+
+        .search-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0.9rem 1rem;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            font-family: var(--font-body);
+            color: #fff;
+        }
+
+        .search-item:hover {
+            background: rgba(99, 102, 241, 0.08);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .search-item-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .search-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .search-item:hover .search-item-icon {
+            color: var(--primary);
+        }
+
+        .search-item-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-item-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .search-item-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Camera Scanner */
+        .camera-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .camera-overlay.hidden {
+            display: none;
+        }
+
+        .camera-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+        }
+
+        .camera-modal {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 480px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .camera-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .camera-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .camera-header-left svg {
+            color: var(--accent);
+            width: 20px;
+            height: 20px;
+        }
+
+        .camera-header-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        .camera-header-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .camera-close {
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .camera-close:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        .camera-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .camera-feed-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .camera-feed-wrap video,
+        .camera-feed-wrap canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        #camera-canvas {
+            display: none;
+        }
+
+        .camera-feed-wrap .scan-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        .camera-feed-wrap .scan-overlay.active {
+            display: block;
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            box-shadow: 0 0 12px var(--accent);
+            animation: scanMove 2s ease-in-out infinite;
+        }
+
+        @keyframes scanMove {
+            0% {
+                top: 15%;
+            }
+
+            50% {
+                top: 80%;
+            }
+
+            100% {
+                top: 15%;
+            }
+        }
+
+        .scan-corners {
+            position: absolute;
+            inset: 12%;
+            border: 2px solid transparent;
+        }
+
+        .scan-corners::before,
+        .scan-corners::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .scan-corners::before {
+            top: 0;
+            left: 0;
+            border-width: 3px 0 0 3px;
+        }
+
+        .scan-corners::after {
+            top: 0;
+            right: 0;
+            border-width: 3px 3px 0 0;
+        }
+
+        .scan-corners-bottom {
+            position: absolute;
+            inset: 12%;
+        }
+
+        .scan-corners-bottom::before,
+        .scan-corners-bottom::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .scan-corners-bottom::before {
+            bottom: 0;
+            left: 0;
+            border-width: 0 0 3px 3px;
+        }
+
+        .scan-corners-bottom::after {
+            bottom: 0;
+            right: 0;
+            border-width: 0 3px 3px 0;
+        }
+
+        .camera-actions {
+            padding: 1.25rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .cam-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .cam-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .cam-btn-capture {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .cam-btn-capture:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .cam-btn-retry {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border) !important;
+            color: var(--text-muted);
+        }
+
+        .cam-btn-retry:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Results Area */
+        .scan-result {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .scan-result.hidden {
+            display: none;
+        }
+
+        .scan-result-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .scan-result-header svg {
+            color: #34d399;
+            width: 18px;
+            height: 18px;
+        }
+
+        .scan-result-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #a7f3d0;
+        }
+
+        .scan-food-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.75rem;
+            font-family: var(--font-heading);
+        }
+
+        .scan-macros {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .scan-macro-item {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 0.6rem;
+            text-align: center;
+        }
+
+        .scan-macro-item .sm-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .scan-macro-item .sm-val {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        .scan-add-btn {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .scan-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .scan-add-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .scanning-text {
+            text-align: center;
+            padding: 1rem;
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .scanning-text.hidden {
+            display: none;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .search-empty {
+            padding: 4rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="tracker-container">
+        <!-- Nav -->
+        <nav class="tracker-nav">
+            <a href="index.html" class="tracker-nav-back">
+                <i data-lucide="arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </nav>
+
+        <h1 class="tracker-page-title">
+            <i data-lucide="utensils" class="logo-icon" style="color: var(--primary);"></i>
+            Food Tracker
+        </h1>
+        <p class="tracker-page-subtitle">Log your meals and hit your daily calorie goal.</p>
+
+        <!-- Quote -->
+        <div class="quote-box">
+            <i data-lucide="quote"></i>
+            <p id="quote-text">"Stay hungry, stay healthy, and definitely stay busy."</p>
+        </div>
+
+        <!-- Mascot -->
+        <div class="glass-panel mascot-card">
+            <div class="mascot-face" id="mascot-face">ᕙ(⇀‸↼‶)ᕗ</div>
+            <span class="mascot-status" id="mascot-status">Weakness leaving the body...</span>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="glass-panel" style="margin-bottom: 1.5rem;">
+            <div class="stats-grid">
+                <div>
+                    <div class="stats-label">Intake Status</div>
+                    <div class="stats-big"><span id="total-calories">1050</span><span class="unit">cal</span></div>
+                </div>
+                <div class="stats-right">
+                    <div class="stats-label muted">Daily Target</div>
+                    <div class="stats-target">3500 cal</div>
+                    <div class="goal-tag">
+                        <i data-lucide="target"></i>
+                        <span>Bulk Phase</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tracker-progress-wrap">
+                <div class="tracker-progress-labels">
+                    <span class="tracker-progress-label">Capacity Used</span>
+                    <span class="tracker-progress-pct" id="progress-pct">30%</span>
+                </div>
+                <div class="tracker-progress-track">
+                    <div class="tracker-progress-bar" id="progress-bar" style="width: 30%;"></div>
+                </div>
+            </div>
+
+            <div class="macro-row">
+                <div class="macro-mini">
+                    <div class="macro-mini-label">Protein</div>
+                    <div class="macro-mini-val" id="macro-protein">0g</div>
+                </div>
+                <div class="macro-mini">
+                    <div class="macro-mini-label">Carbs</div>
+                    <div class="macro-mini-val" id="macro-carbs">0g</div>
+                </div>
+                <div class="macro-mini">
+                    <div class="macro-mini-label">Fats</div>
+                    <div class="macro-mini-val" id="macro-fats">0g</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Log Blocks -->
+        <div class="logs-section-header">
+            <span class="logs-section-title">Meal Logs</span>
+        </div>
+        <div class="blocks-list" id="blocks-container">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- FABs -->
+    <div style="position:fixed; bottom:2rem; right:2rem; display:flex; flex-direction:column; gap:0.75rem; z-index:40;">
+        <button class="fab" style="position:static;" onclick="openCamera()">
+            <i data-lucide="camera"></i>
+            <span>Scan Food</span>
+        </button>
+        <button class="fab"
+            style="position:static; background: linear-gradient(135deg, var(--secondary), var(--primary));"
+            onclick="openSearch('snacks')">
+            <i data-lucide="plus-circle"></i>
+            <span>Add Food</span>
+        </button>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay hidden" id="search-overlay">
+        <div class="search-backdrop" onclick="closeSearch()"></div>
+        <div class="search-modal">
+            <div class="search-header">
+                <div>
+                    <div class="search-header-title">Add Food</div>
+                    <div class="search-header-sub" id="search-block-label">Adding to breakfast</div>
+                </div>
+                <button class="search-close" onclick="closeSearch()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="search-input-wrap">
+                <i data-lucide="search"></i>
+                <input type="text" class="search-input" id="search-input" placeholder="Search foods..."
+                    oninput="filterSearch()">
+            </div>
+            <div class="search-results" id="search-results"></div>
+        </div>
+    </div>
+
+    <!-- Camera Scanner Overlay -->
+    <div class="camera-overlay hidden" id="camera-overlay">
+        <div class="camera-backdrop" onclick="closeCamera()"></div>
+        <div class="camera-modal">
+            <div class="camera-header">
+                <div class="camera-header-left">
+                    <i data-lucide="scan-line"></i>
+                    <div>
+                        <div class="camera-header-title">Food Scanner</div>
+                        <div class="camera-header-sub">Point camera at your food</div>
+                    </div>
+                </div>
+                <button class="camera-close" onclick="closeCamera()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="camera-feed-wrap">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <canvas id="camera-canvas"></canvas>
+                <img id="camera-snapshot" style="display:none; width:100%; height:100%; object-fit:cover;" />
+                <div class="scan-overlay" id="scan-overlay">
+                    <div class="scan-line"></div>
+                    <div class="scan-corners"></div>
+                    <div class="scan-corners-bottom"></div>
+                </div>
+            </div>
+            <p class="scanning-text hidden" id="scanning-text">🔍 Analyzing food... Please wait</p>
+            <div class="camera-actions" id="camera-actions">
+                <button class="cam-btn cam-btn-capture" id="btn-capture" onclick="capturePhoto()">
+                    <i data-lucide="camera"></i>
+                    Capture
+                </button>
+            </div>
+            <div class="scan-result hidden" id="scan-result">
+                <div class="scan-result-header">
+                    <i data-lucide="check-circle"></i>
+                    <span class="scan-result-title">Food Detected!</span>
+                </div>
+                <div class="scan-food-name" id="scan-food-name">—</div>
+                <div class="scan-macros">
+                    <div class="scan-macro-item">
+                        <div class="sm-label">Calories</div>
+                        <div class="sm-val" id="scan-cal">0</div>
+                    </div>
+                    <div class="scan-macro-item">
+                        <div class="sm-label">Protein</div>
+                        <div class="sm-val" id="scan-pro">0g</div>
+                    </div>
+                    <div class="scan-macro-item">
+                        <div class="sm-label">Carbs</div>
+                        <div class="sm-val" id="scan-carb">0g</div>
+                    </div>
+                    <div class="scan-macro-item">
+                        <div class="sm-label">Fat</div>
+                        <div class="sm-val" id="scan-fat">0g</div>
+                    </div>
+                </div>
+                <button class="scan-add-btn" id="scan-add-btn">
+                    <i data-lucide="plus-circle"></i>
+                    Add to Meal Log
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Camera Scanner ---
+        let cameraStream = null;
+        let detectedFood = null;
+
+        async function openCamera() {
+            document.getElementById('camera-overlay').classList.remove('hidden');
+            document.getElementById('scan-result').classList.add('hidden');
+            document.getElementById('scanning-text').classList.add('hidden');
+            document.getElementById('scan-overlay').classList.remove('active');
+
+            const video = document.getElementById('camera-video');
+            const snapshot = document.getElementById('camera-snapshot');
+            video.style.display = 'block';
+            snapshot.style.display = 'none';
+
+            // Reset actions
+            document.getElementById('camera-actions').innerHTML = `
+                <button class="cam-btn cam-btn-capture" onclick="capturePhoto()">
+                    <i data-lucide="camera"></i> Capture
+                </button>
+            `;
+            lucide.createIcons();
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
+                });
+                video.srcObject = cameraStream;
+            } catch (err) {
+                // If camera not available, show a placeholder
+                video.style.display = 'none';
+                snapshot.style.display = 'block';
+                snapshot.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><rect fill="%23111" width="640" height="480"/><text x="50%" y="45%" text-anchor="middle" fill="%23666" font-size="18" font-family="sans-serif">Camera not available</text><text x="50%" y="55%" text-anchor="middle" fill="%23555" font-size="14" font-family="sans-serif">Tap Capture for demo</text></svg>');
+            }
+        }
+
+        function closeCamera() {
+            document.getElementById('camera-overlay').classList.add('hidden');
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('camera-video');
+            const canvas = document.getElementById('camera-canvas');
+            const snapshot = document.getElementById('camera-snapshot');
+
+            // Draw frame to canvas
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Show snapshot, hide video
+            snapshot.src = canvas.toDataURL('image/jpeg');
+            snapshot.style.display = 'block';
+            video.style.display = 'none';
+
+            // Stop camera
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+
+            // Show scanning animation
+            document.getElementById('scan-overlay').classList.add('active');
+            document.getElementById('scanning-text').classList.remove('hidden');
+            document.getElementById('scan-result').classList.add('hidden');
+
+            // Update actions to retry
+            document.getElementById('camera-actions').innerHTML = `
+                <button class="cam-btn cam-btn-retry" onclick="openCamera()">
+                    <i data-lucide="refresh-cw"></i> Retake
+                </button>
+            `;
+            lucide.createIcons();
+
+            // Simulate AI analysis delay
+            setTimeout(() => {
+                analyzeFood();
+            }, 2500);
+        }
+
+        function analyzeFood() {
+            // Simulate AI food recognition by randomly picking a food
+            // In production this would call a vision AI API
+            const randomIndex = Math.floor(Math.random() * FOOD_DATABASE.length);
+            detectedFood = { ...FOOD_DATABASE[randomIndex] };
+
+            // Add slight variation to make it feel real
+            const variation = 0.85 + Math.random() * 0.3; // 85% to 115%
+            detectedFood.calories = Math.round(detectedFood.calories * variation);
+            detectedFood.protein = Math.round(detectedFood.protein * variation);
+            detectedFood.carbs = Math.round(detectedFood.carbs * variation);
+            detectedFood.fat = Math.round(detectedFood.fat * variation);
+
+            // Hide scanning, show result
+            document.getElementById('scan-overlay').classList.remove('active');
+            document.getElementById('scanning-text').classList.add('hidden');
+
+            document.getElementById('scan-food-name').textContent = detectedFood.name;
+            document.getElementById('scan-cal').textContent = detectedFood.calories;
+            document.getElementById('scan-pro').textContent = detectedFood.protein + 'g';
+            document.getElementById('scan-carb').textContent = detectedFood.carbs + 'g';
+            document.getElementById('scan-fat').textContent = detectedFood.fat + 'g';
+
+            document.getElementById('scan-result').classList.remove('hidden');
+
+            document.getElementById('scan-add-btn').onclick = () => {
+                logs.push({
+                    ...detectedFood,
+                    id: Date.now(),
+                    mealType: activeBlock
+                });
+                closeCamera();
+                render();
+            };
+
+            lucide.createIcons();
+        }
+
+        // --- Data ---
+        const FOOD_DATABASE = [
+            // --- Indian Breakfast ---
+            { id: 1, name: 'Idli (4 pcs)', calories: 240, protein: 8, carbs: 48, fat: 2 },
+            { id: 2, name: 'Masala Dosa', calories: 370, protein: 8, carbs: 50, fat: 15 },
+            { id: 3, name: 'Poha (1 bowl)', calories: 270, protein: 6, carbs: 45, fat: 8 },
+            { id: 4, name: 'Upma (1 bowl)', calories: 280, protein: 7, carbs: 42, fat: 9 },
+            { id: 5, name: 'Aloo Paratha (2 pcs)', calories: 480, protein: 10, carbs: 60, fat: 22 },
+            { id: 6, name: 'Puri Bhaji (4 puri)', calories: 520, protein: 10, carbs: 55, fat: 28 },
+            { id: 7, name: 'Medu Vada (3 pcs)', calories: 350, protein: 12, carbs: 35, fat: 18 },
+            { id: 8, name: 'Besan Chilla (2 pcs)', calories: 260, protein: 14, carbs: 28, fat: 10 },
+
+            // --- Indian Lunch / Dinner ---
+            { id: 9, name: 'Dal Rice (1 plate)', calories: 400, protein: 14, carbs: 65, fat: 8 },
+            { id: 10, name: 'Rajma Chawal', calories: 450, protein: 16, carbs: 70, fat: 8 },
+            { id: 11, name: 'Chole Bhature (2 pcs)', calories: 620, protein: 14, carbs: 72, fat: 30 },
+            { id: 12, name: 'Chicken Biryani (1 plate)', calories: 550, protein: 30, carbs: 60, fat: 20 },
+            { id: 13, name: 'Egg Biryani (1 plate)', calories: 480, protein: 22, carbs: 58, fat: 16 },
+            { id: 14, name: 'Paneer Butter Masala + 2 Roti', calories: 520, protein: 20, carbs: 50, fat: 26 },
+            { id: 15, name: 'Roti (2 pcs)', calories: 200, protein: 6, carbs: 36, fat: 4 },
+            { id: 16, name: 'Rice (1 bowl, cooked)', calories: 210, protein: 4, carbs: 46, fat: 1 },
+            { id: 17, name: 'Toor Dal (1 bowl)', calories: 180, protein: 12, carbs: 28, fat: 2 },
+            { id: 18, name: 'Palak Paneer (1 bowl)', calories: 320, protein: 18, carbs: 12, fat: 22 },
+            { id: 19, name: 'Chicken Curry (1 bowl)', calories: 350, protein: 32, carbs: 10, fat: 20 },
+            { id: 20, name: 'Fish Curry (1 bowl)', calories: 280, protein: 28, carbs: 8, fat: 14 },
+            { id: 21, name: 'Egg Curry (2 eggs)', calories: 300, protein: 18, carbs: 12, fat: 20 },
+            { id: 22, name: 'Sambar (1 bowl)', calories: 150, protein: 8, carbs: 22, fat: 3 },
+            { id: 23, name: 'Rasam (1 bowl)', calories: 70, protein: 2, carbs: 12, fat: 1 },
+            { id: 24, name: 'Mixed Veg Sabzi (1 bowl)', calories: 160, protein: 5, carbs: 18, fat: 8 },
+            { id: 25, name: 'Curd Rice (1 bowl)', calories: 250, protein: 8, carbs: 42, fat: 6 },
+            { id: 26, name: 'Mutton Rogan Josh (1 bowl)', calories: 420, protein: 35, carbs: 6, fat: 28 },
+
+            // --- Snacks ---
+            { id: 27, name: 'Samosa (2 pcs)', calories: 350, protein: 6, carbs: 38, fat: 18 },
+            { id: 28, name: 'Vada Pav (1 pc)', calories: 310, protein: 7, carbs: 40, fat: 14 },
+            { id: 29, name: 'Bhel Puri (1 bowl)', calories: 200, protein: 5, carbs: 32, fat: 6 },
+            { id: 30, name: 'Pav Bhaji (1 plate)', calories: 400, protein: 10, carbs: 52, fat: 16 },
+            { id: 31, name: 'Dhokla (4 pcs)', calories: 200, protein: 8, carbs: 30, fat: 5 },
+            { id: 32, name: 'Sprouts Salad (1 bowl)', calories: 180, protein: 12, carbs: 26, fat: 2 },
+            { id: 33, name: 'Peanut Chikki (50g)', calories: 250, protein: 8, carbs: 28, fat: 12 },
+            { id: 34, name: 'Roasted Makhana (50g)', calories: 180, protein: 5, carbs: 32, fat: 3 },
+
+            // --- Drinks & Dairy ---
+            { id: 35, name: 'Masala Chai (1 cup)', calories: 100, protein: 3, carbs: 14, fat: 4 },
+            { id: 36, name: 'Lassi (1 glass, sweet)', calories: 220, protein: 6, carbs: 35, fat: 6 },
+            { id: 37, name: 'Buttermilk / Chaas (1 glass)', calories: 60, protein: 3, carbs: 6, fat: 2 },
+            { id: 38, name: 'Paneer (100g, raw)', calories: 260, protein: 20, carbs: 3, fat: 20 },
+            { id: 39, name: 'Curd / Dahi (1 bowl)', calories: 100, protein: 5, carbs: 8, fat: 5 },
+            { id: 40, name: 'Banana (2 medium)', calories: 180, protein: 2, carbs: 46, fat: 0 },
+
+            // --- Protein / Gym Supplements ---
+            { id: 41, name: 'Whey Protein Shake', calories: 120, protein: 24, carbs: 4, fat: 1 },
+            { id: 42, name: 'Boiled Eggs (4 pcs)', calories: 280, protein: 24, carbs: 2, fat: 20 },
+            { id: 43, name: 'Sattu Drink (1 glass)', calories: 200, protein: 12, carbs: 30, fat: 4 },
+            { id: 44, name: 'Peanut Butter Toast (2 pcs)', calories: 350, protein: 14, carbs: 36, fat: 18 },
+        ];
+
+        const QUOTES = [
+            "Stay hungry, stay healthy, and definitely stay busy.",
+            "Strength does not come from winning. Your struggles develop your strengths.",
+            "The pump is the greatest feeling you can get in a gym.",
+            "Just like in bodybuilding, failure is also a necessary experience for growth.",
+            "Start wide, expand further, and never look back."
+        ];
+
+        const BLOCKS = [
+            { id: 'breakfast', name: 'Breakfast', icon: 'sunrise' },
+            { id: 'lunch', name: 'Lunch', icon: 'sun' },
+            { id: 'dinner', name: 'Dinner', icon: 'moon' },
+            { id: 'snacks', name: 'Snacks', icon: 'zap' },
+        ];
+
+        const GOAL = 3500;
+        let logs = [
+            { id: 1, name: 'Aloo Paratha (2 pcs)', calories: 480, protein: 10, carbs: 60, fat: 22, mealType: 'breakfast' },
+            { id: 2, name: 'Masala Chai (1 cup)', calories: 100, protein: 3, carbs: 14, fat: 4, mealType: 'breakfast' },
+            { id: 3, name: 'Dal Rice (1 plate)', calories: 400, protein: 14, carbs: 65, fat: 8, mealType: 'lunch' },
+        ];
+        let activeBlock = 'breakfast';
+
+        // --- Quote ---
+        document.getElementById('quote-text').textContent = '"' + QUOTES[Math.floor(Math.random() * QUOTES.length)] + '"';
+
+        // --- Render ---
+        function render() {
+            const total = logs.reduce((s, i) => s + i.calories, 0);
+            const progress = (total / GOAL) * 100;
+            const proteinTotal = logs.reduce((s, i) => s + (i.protein || 0), 0);
+            const carbsTotal = logs.reduce((s, i) => s + (i.carbs || 0), 0);
+            const fatsTotal = logs.reduce((s, i) => s + (i.fat || 0), 0);
+
+            document.getElementById('total-calories').textContent = total;
+            document.getElementById('progress-pct').textContent = Math.round(progress) + '%';
+
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = Math.min(progress, 100) + '%';
+            bar.classList.toggle('over', progress > 100);
+
+            document.getElementById('macro-protein').textContent = proteinTotal + 'g';
+            document.getElementById('macro-carbs').textContent = carbsTotal + 'g';
+            document.getElementById('macro-fats').textContent = fatsTotal + 'g';
+
+            // Mascot
+            const face = document.getElementById('mascot-face');
+            const status = document.getElementById('mascot-status');
+            if (progress < 25) {
+                face.textContent = 'ᕙ(⇀‸↼‶)ᕗ';
+                status.textContent = 'Weakness leaving the body...';
+                face.style.color = 'var(--text-muted)';
+            } else if (progress < 75) {
+                face.textContent = 'ᕙ(`▽´)ᕗ';
+                status.textContent = 'Building the physique!';
+                face.style.color = 'var(--primary)';
+            } else if (progress <= 100) {
+                face.textContent = 'ᕙ(  •̀ ᗜ •́  )ᕗ';
+                status.textContent = 'The Pump is real!';
+                face.style.color = 'var(--accent)';
+            } else {
+                face.textContent = 'ᕙ(🔥益🔥)ᕗ';
+                status.textContent = 'OVERTRAINING! MASSIVE GAINS!';
+                face.style.color = '#ef4444';
+            }
+
+            // Blocks
+            const container = document.getElementById('blocks-container');
+            container.innerHTML = '';
+
+            BLOCKS.forEach(block => {
+                const blockLogs = logs.filter(l => l.mealType === block.id);
+                const blockTotal = blockLogs.reduce((s, i) => s + i.calories, 0);
+
+                let itemsHTML = '';
+                if (blockLogs.length > 0) {
+                    itemsHTML = '<div class="block-items">' +
+                        blockLogs.map(item => `
+                            <div class="block-item">
+                                <div class="block-item-left">
+                                    <i data-lucide="chevron-right"></i>
+                                    <span class="block-item-name">${item.name}</span>
+                                </div>
+                                <div class="block-item-right">
+                                    <span class="block-item-cal">${item.calories} cal</span>
+                                    <button class="block-item-del" onclick="removeItem(${item.id})">
+                                        <i data-lucide="trash-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('') +
+                        '</div>';
+                }
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="block-card">
+                        <div class="block-header">
+                            <div class="block-info">
+                                <div class="block-icon-wrap">
+                                    <i data-lucide="${block.icon}"></i>
+                                </div>
+                                <div>
+                                    <div class="block-name">${block.name}</div>
+                                    <div class="block-cals">${blockTotal} Calories</div>
+                                </div>
+                            </div>
+                            <button class="block-add-btn" onclick="openSearch('${block.id}')">
+                                <i data-lucide="plus"></i>
+                            </button>
+                        </div>
+                        ${itemsHTML}
+                    </div>
+                `);
+            });
+
+            lucide.createIcons();
+        }
+
+        function removeItem(id) {
+            logs = logs.filter(l => l.id !== id);
+            render();
+        }
+
+        // --- Search ---
+        function openSearch(blockId) {
+            activeBlock = blockId;
+            document.getElementById('search-overlay').classList.remove('hidden');
+            const blockName = BLOCKS.find(b => b.id === blockId)?.name || blockId;
+            document.getElementById('search-block-label').textContent = 'Adding to ' + blockName;
+            document.getElementById('search-input').value = '';
+            filterSearch();
+            setTimeout(() => document.getElementById('search-input').focus(), 100);
+        }
+
+        function closeSearch() {
+            document.getElementById('search-overlay').classList.add('hidden');
+        }
+
+        function filterSearch() {
+            const q = document.getElementById('search-input').value.toLowerCase();
+            const results = FOOD_DATABASE.filter(f => f.name.toLowerCase().includes(q));
+            const container = document.getElementById('search-results');
+
+            if (results.length === 0) {
+                container.innerHTML = '<div class="search-empty">No foods found. Try a different search.</div>';
+                return;
+            }
+
+            container.innerHTML = results.map(food => `
+                <button class="search-item" onclick="addFood(${food.id})">
+                    <div class="search-item-left">
+                        <div class="search-item-icon"><i data-lucide="plus"></i></div>
+                        <div>
+                            <div class="search-item-name">${food.name}</div>
+                            <div class="search-item-meta">${food.calories} cal · ${food.protein}g protein · ${food.carbs}g carbs · ${food.fat}g fat</div>
+                        </div>
+                    </div>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function addFood(foodId) {
+            const food = FOOD_DATABASE.find(f => f.id === foodId);
+            if (food) {
+                logs.push({ ...food, id: Date.now(), mealType: activeBlock });
+                closeSearch();
+                render();
+            }
+        }
+
+        // Init
+        render();
+    </script>
+
+    <!-- Chatbot -->
+    <div id="chatbot-container" class="chatbot-container closed">
+        <div class="chatbot-header" id="chatbot-header">
+            <div class="chatbot-title">
+                <i data-lucide="bot"></i>
+                <span>Aura Coach</span>
+            </div>
+            <button class="chatbot-toggle" id="chatbot-toggle">
+                <i data-lucide="chevron-up" id="chatbot-toggle-icon"></i>
+            </button>
+        </div>
+        <div class="chatbot-body">
+            <div class="chatbot-messages" id="chat-messages">
+                <div class="message bot">Hi! I'm your nutrition coach. Ask me about your diet, macros, what to eat next,
+                    or Indian food tips! 🍛</div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chat-input" placeholder="Ask about your diet...">
+                <button id="chat-send"><i data-lucide="send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Re-init icons for chatbot
+        lucide.createIcons();
+
+        // --- Enhanced Chatbot ---
+        const chatbotContainer = document.getElementById('chatbot-container');
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotToggleIcon = document.getElementById('chatbot-toggle-icon');
+        const chatbotHeader = document.getElementById('chatbot-header');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send');
+        const chatMessages = document.getElementById('chat-messages');
+
+        function toggleChat() {
+            chatbotContainer.classList.toggle('closed');
+            if (chatbotContainer.classList.contains('closed')) {
+                chatbotToggleIcon.setAttribute('data-lucide', 'chevron-up');
+            } else {
+                chatbotToggleIcon.setAttribute('data-lucide', 'chevron-down');
+            }
+            lucide.createIcons();
+        }
+
+        chatbotToggle.addEventListener('click', toggleChat);
+        chatbotHeader.addEventListener('click', toggleChat);
+
+        function addMsg(message, sender = 'user') {
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.innerHTML = message;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getStats() {
+            const total = logs.reduce((s, i) => s + i.calories, 0);
+            const protein = logs.reduce((s, i) => s + (i.protein || 0), 0);
+            const carbs = logs.reduce((s, i) => s + (i.carbs || 0), 0);
+            const fat = logs.reduce((s, i) => s + (i.fat || 0), 0);
+            const remaining = GOAL - total;
+            const items = logs.map(l => l.name);
+            return { total, protein, carbs, fat, remaining, items, goal: GOAL };
+        }
+
+        function getBotReply(text) {
+            const t = text.toLowerCase();
+            const s = getStats();
+
+            // Greetings
+            if (['hi', 'hello', 'hey', 'hii'].some(g => t.includes(g))) {
+                return `Hey there! 👋 You've eaten <b>${s.total} cal</b> out of <b>${s.goal} cal</b> today. How can I help with your diet?`;
+            }
+
+            // Status / Progress / How am I doing
+            if (t.includes('status') || t.includes('progress') || t.includes('how am i') || t.includes('summary') || t.includes('today')) {
+                const pct = Math.round((s.total / s.goal) * 100);
+                let verdict = '';
+                if (pct < 40) verdict = "You're behind — eat a good meal soon!";
+                else if (pct < 70) verdict = "Good pace, keep it up!";
+                else if (pct <= 100) verdict = "Almost there — great job! 💪";
+                else verdict = "You've exceeded your goal! Easy on the next meal.";
+                return `📊 <b>Today's Progress: ${pct}%</b><br>Calories: ${s.total} / ${s.goal}<br>Protein: ${s.protein}g · Carbs: ${s.carbs}g · Fat: ${s.fat}g<br><br>${verdict}`;
+            }
+
+            // Remaining / how much more / left
+            if (t.includes('remaining') || t.includes('left') || t.includes('how much more') || t.includes('gap')) {
+                if (s.remaining > 0) {
+                    return `You still need <b>${s.remaining} cal</b> to hit your daily target of ${s.goal} cal. That's about ${Math.round(s.remaining / 400)} more meals. Try adding some Dal Rice or Chicken Biryani!`;
+                } else {
+                    return `You've already hit your goal! You're <b>${Math.abs(s.remaining)} cal</b> over. Consider lighter options like Rasam or Buttermilk for the rest of the day.`;
+                }
+            }
+
+            // What should I eat / suggest / recommend
+            if (t.includes('suggest') || t.includes('recommend') || t.includes('what should i eat') || t.includes('what to eat') || t.includes('next meal')) {
+                const suggestions = [];
+                if (s.protein < 60) suggestions.push('🥚 <b>Boiled Eggs (4 pcs)</b> — 24g protein, only 280 cal');
+                if (s.protein < 40) suggestions.push('🐔 <b>Chicken Curry + 2 Roti</b> — 38g protein, 550 cal');
+                if (s.carbs < 100) suggestions.push('🍚 <b>Rajma Chawal</b> — 70g carbs, great energy source');
+                if (s.fat < 20) suggestions.push('🧈 <b>Aloo Paratha</b> — Healthy fats from ghee');
+                if (s.remaining > 500) suggestions.push('🍛 <b>Chicken Biryani</b> — 550 cal in one plate, perfect to fill the gap');
+                if (s.remaining > 200 && s.remaining <= 500) suggestions.push('🥤 <b>Lassi + Banana</b> — Quick 400 cal with good carbs');
+                if (s.remaining <= 200 && s.remaining > 0) suggestions.push('☕ <b>Masala Chai + Makhana</b> — Light 280 cal snack to finish the day');
+                if (suggestions.length === 0) suggestions.push("You're well balanced today! Maybe have some Buttermilk or Curd to aid digestion.");
+                return `Based on your current intake, I'd suggest:<br><br>` + suggestions.join('<br>');
+            }
+
+            // Protein
+            if (t.includes('protein')) {
+                const need = Math.max(0, 120 - s.protein);
+                if (need > 0) {
+                    return `💪 You've had <b>${s.protein}g protein</b> today. You need about <b>${need}g more</b>.<br><br>Top Indian protein sources:<br>• Chicken Curry — 32g<br>• Paneer (100g) — 20g<br>• Boiled Eggs (4) — 24g<br>• Toor Dal — 12g<br>• Canned Tuna — 50g`;
+                }
+                return `Great job! You've hit <b>${s.protein}g protein</b> today — that's solid! 💪`;
+            }
+
+            // Carbs
+            if (t.includes('carb')) {
+                return `🍚 You've consumed <b>${s.carbs}g carbs</b> today.<br><br>Best Indian carb sources:<br>• Rice (1 bowl) — 46g<br>• 2 Roti — 36g<br>• Rajma Chawal — 70g<br>• Poha — 45g<br>• Aloo Paratha — 60g`;
+            }
+
+            // Fat
+            if (t.includes('fat') || t.includes('lipid')) {
+                return `🧈 You've consumed <b>${s.fat}g fat</b> today.<br><br>Healthy fat sources in Indian diet:<br>• Paneer — 20g<br>• Ghee (1 tbsp) — 14g<br>• Peanut Butter — 18g<br>• Lassi — 6g<br>• Coconut chutney — 8g`;
+            }
+
+            // Calories
+            if (t.includes('calorie') || t.includes('kcal') || t.includes('cal')) {
+                return `🔥 You've eaten <b>${s.total} calories</b> out of your <b>${s.goal} cal</b> goal today (${Math.round((s.total / s.goal) * 100)}% complete).<br><br>Remaining: <b>${Math.max(0, s.remaining)} cal</b>`;
+            }
+
+            // What did I eat
+            if (t.includes('what did i eat') || t.includes('my food') || t.includes('logged') || t.includes('eaten')) {
+                if (s.items.length === 0) return "You haven't logged any food yet today. Start by adding your breakfast!";
+                return `📋 Here's what you've logged today:<br><br>` + s.items.map((item, i) => `${i + 1}. ${item}`).join('<br>') + `<br><br>Total: <b>${s.total} cal</b>`;
+            }
+
+            // Weight loss / gain
+            if (t.includes('lose weight') || t.includes('weight loss') || t.includes('fat loss')) {
+                return `🎯 For weight loss, aim for a <b>500 cal deficit</b> from your TDEE.<br><br>Tips:<br>• Fill up on Dal, Sabzi, and Roti (not Puri)<br>• Avoid Chole Bhature and fried snacks<br>• Drink Buttermilk instead of Lassi<br>• Add Sprouts Salad for volume with low calories<br>• Eat Idli/Poha for light breakfasts`;
+            }
+
+            if (t.includes('gain weight') || t.includes('bulk') || t.includes('muscle')) {
+                return `💪 For muscle gain, aim for a <b>300-500 cal surplus</b>.<br><br>Tips:<br>• Eat Chicken Biryani or Mutton Rogan Josh for high protein meals<br>• Add Paneer Butter Masala for protein + healthy fats<br>• Drink Lassi or Milk post-workout<br>• Snack on Peanut Chikki and Sattu Drink<br>• Never skip breakfast — try Aloo Paratha or Besan Chilla`;
+            }
+
+            // Veg / vegetarian
+            if (t.includes('veg') || t.includes('vegetarian')) {
+                return `🥬 Great vegetarian protein sources in Indian diet:<br><br>• Paneer (100g) — 20g protein<br>• Rajma — 16g protein<br>• Chole — 14g protein<br>• Toor Dal — 12g protein<br>• Sprouts — 12g protein<br>• Besan Chilla — 14g protein<br>• Sattu Drink — 12g protein<br><br>Combine dal + rice for complete amino acids!`;
+            }
+
+            // Breakfast / lunch / dinner ideas
+            if (t.includes('breakfast')) {
+                return `🌅 Healthy Indian breakfast ideas:<br><br>• Idli + Sambar — Light, 390 cal<br>• Poha — Quick, 270 cal<br>• Besan Chilla — High protein, 260 cal<br>• Masala Dosa — Filling, 370 cal<br>• Boiled Eggs + Toast — Protein-packed, 350 cal`;
+            }
+
+            if (t.includes('lunch')) {
+                return `☀️ Balanced Indian lunch ideas:<br><br>• Dal + Rice + Sabzi — Classic, ~570 cal<br>• Rajma Chawal — Protein-rich, 450 cal<br>• Chicken Biryani — Full meal, 550 cal<br>• Palak Paneer + 2 Roti — Nutritious, 520 cal<br>• Curd Rice + Rasam — Light, 320 cal`;
+            }
+
+            if (t.includes('dinner')) {
+                return `🌙 Light Indian dinner ideas:<br><br>• Dal + 2 Roti — Simple, 380 cal<br>• Fish Curry + Rice — Omega-3 rich, 490 cal<br>• Egg Curry + 1 Roti — Protein, 400 cal<br>• Mixed Veg Sabzi + Roti — Low cal, 360 cal<br>• Khichdi — Easy to digest, 350 cal`;
+            }
+
+            if (t.includes('snack')) {
+                return `⚡ Healthy Indian snack options:<br><br>• Roasted Makhana — 180 cal, low fat<br>• Sprouts Salad — 180 cal, 12g protein<br>• Dhokla — 200 cal, steamed<br>• Bhel Puri — 200 cal, light<br>• Masala Chai + 2 Biscuits — 180 cal`;
+            }
+
+            // Default
+            return `I can help you with:<br><br>• "What should I eat next?"<br>• "How's my progress today?"<br>• "How much protein do I need?"<br>• "Suggest breakfast / lunch / dinner"<br>• "Vegetarian protein sources"<br>• "Tips for weight loss / muscle gain"<br><br>Just ask! 😊`;
+        }
+
+        function handleChatSend() {
+            const msg = chatInput.value.trim();
+            if (!msg) return;
+            addMsg(msg, 'user');
+            chatInput.value = '';
+
+            setTimeout(() => {
+                addMsg(getBotReply(msg), 'bot');
+            }, 600);
+        }
+
+        chatSendBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleChatSend();
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleChatSend();
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | AuraCal</title>
+    <meta name="description" content="Manage your AuraCal profile and fitness goals.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            align-items: flex-start;
+            padding-top: 2rem;
+        }
+
+        .profile-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        /* Top Navbar */
+        .profile-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .nav-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .nav-back:hover {
+            color: #fff;
+        }
+
+        .nav-back svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-body);
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .nav-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        .nav-btn svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Profile Header Card */
+        .profile-header-card {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-heading);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .avatar-badge {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .avatar-badge:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .avatar-badge svg {
+            width: 0.8rem;
+            height: 0.8rem;
+            color: #fff;
+        }
+
+        .profile-meta h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-meta .email-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .profile-meta .member-since {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #c7d2fe;
+        }
+
+        .member-since svg {
+            width: 0.9rem;
+            height: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .profile-header-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* Stats Summary */
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            .profile-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .profile-stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .profile-stat-card:hover {
+            border-color: var(--glass-border-hover);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .profile-stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: var(--font-heading);
+        }
+
+        .profile-stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Profile Form */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-title svg {
+            color: var(--primary);
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row .input-group {
+            flex: 1;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            margin-top: 0.5rem;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #a7f3d0;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            z-index: 200;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="profile-container">
+        <!-- Top Nav -->
+        <nav class="profile-nav">
+            <a href="index.html" class="nav-back">
+                <i data-lucide="arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <div class="nav-actions">
+                <a href="login.html" class="nav-btn danger">
+                    <i data-lucide="log-out"></i>
+                    Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Profile Header -->
+        <div class="glass-panel" style="margin-bottom: 2rem;">
+            <div class="profile-header-card">
+                <div class="avatar-wrapper">
+                    <div class="avatar" id="avatar-initials">OM</div>
+                    <div class="avatar-badge">
+                        <i data-lucide="camera"></i>
+                    </div>
+                </div>
+                <div class="profile-meta">
+                    <h2 id="display-name">Om Sai</h2>
+                    <p class="email-text" id="display-email">omsai@example.com</p>
+                    <span class="member-since">
+                        <i data-lucide="calendar"></i>
+                        Member since March 2026
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="profile-stats">
+            <div class="profile-stat-card">
+                <div class="stat-number" id="stat-workouts">12</div>
+                <div class="stat-label">Workouts</div>
+            </div>
+            <div class="profile-stat-card">
+                <div class="stat-number" id="stat-streak">3</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="profile-stat-card">
+                <div class="stat-number" id="stat-badges">1</div>
+                <div class="stat-label">Badges Earned</div>
+            </div>
+            <div class="profile-stat-card">
+                <div class="stat-number" id="stat-calories">2,150</div>
+                <div class="stat-label">Daily Target</div>
+            </div>
+        </div>
+
+        <!-- Profile Edit Grid -->
+        <div class="profile-grid">
+            <!-- Personal Info -->
+            <div class="glass-panel">
+                <h3 class="panel-title">
+                    <i data-lucide="user"></i>
+                    Personal Information
+                </h3>
+                <form id="personal-form">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="input-label" for="first-name">First Name</label>
+                            <input type="text" id="first-name" value="Om" placeholder="First name">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label" for="last-name">Last Name</label>
+                            <input type="text" id="last-name" value="Sai" placeholder="Last name">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="profile-email">Email Address</label>
+                        <input type="email" id="profile-email" value="omsai@example.com" placeholder="Email">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="phone">Phone Number</label>
+                        <input type="text" id="phone" value="+91 98765 43210" placeholder="Phone">
+                    </div>
+                    <button type="button" class="save-btn" onclick="saveProfile()">
+                        <i data-lucide="save"></i>
+                        Save Changes
+                    </button>
+                </form>
+            </div>
+
+            <!-- Account & Security -->
+            <div class="glass-panel">
+                <h3 class="panel-title">
+                    <i data-lucide="shield"></i>
+                    Account & Security
+                </h3>
+                <form id="security-form">
+                    <div class="input-group">
+                        <label class="input-label" for="current-password">Current Password</label>
+                        <input type="password" id="current-password" placeholder="••••••••">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="new-password">New Password</label>
+                        <input type="password" id="new-password" placeholder="Enter new password">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="confirm-password">Confirm Password</label>
+                        <input type="password" id="confirm-password" placeholder="Confirm new password">
+                    </div>
+                    <button type="button" class="save-btn" onclick="changePassword()">
+                        <i data-lucide="lock"></i>
+                        Update Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Changes saved successfully!</div>
+
+    <script>
+        lucide.createIcons();
+
+        // Update avatar initials and display name reactively
+        const firstNameInput = document.getElementById('first-name');
+        const lastNameInput = document.getElementById('last-name');
+        const emailInput = document.getElementById('profile-email');
+
+        function updateHeader() {
+            const f = firstNameInput.value.trim();
+            const l = lastNameInput.value.trim();
+            document.getElementById('display-name').textContent = f + ' ' + l;
+            document.getElementById('avatar-initials').textContent =
+                (f.charAt(0) + l.charAt(0)).toUpperCase();
+            document.getElementById('display-email').textContent = emailInput.value;
+        }
+
+        firstNameInput.addEventListener('input', updateHeader);
+        lastNameInput.addEventListener('input', updateHeader);
+        emailInput.addEventListener('input', updateHeader);
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function saveProfile() {
+            updateHeader();
+            showToast('Profile saved successfully!');
+        }
+
+        function changePassword() {
+            const newPw = document.getElementById('new-password').value;
+            const confirmPw = document.getElementById('confirm-password').value;
+            if (!newPw) {
+                showToast('Please enter a new password.');
+                return;
+            }
+            if (newPw !== confirmPw) {
+                showToast('Passwords do not match!');
+                return;
+            }
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            showToast('Password updated successfully!');
+        }
+    </script>
+</body>
+
+</html>

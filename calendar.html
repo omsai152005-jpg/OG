@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar | AuraCal</title>
+    <meta name="description" content="Track your daily workout routine with the AuraCal fitness calendar.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            align-items: flex-start;
+            padding-top: 2rem;
+        }
+
+        .calendar-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        /* Top Nav */
+        .cal-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .cal-nav-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .cal-nav-back:hover {
+            color: #fff;
+        }
+
+        .cal-nav-back svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .cal-page-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .cal-page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Calendar Grid Header */
+        .month-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .month-label {
+            font-size: 1.4rem;
+            font-weight: 600;
+            font-family: var(--font-heading);
+        }
+
+        .month-nav-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .month-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .month-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .month-btn svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Calendar Grid */
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .cal-grid-header {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0.75rem 0;
+        }
+
+        .cal-cell {
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            min-height: 70px;
+        }
+
+        .cal-cell:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--glass-border-hover);
+        }
+
+        .cal-cell.empty {
+            background: transparent;
+            border-color: transparent;
+            cursor: default;
+        }
+
+        .cal-cell .day-num {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .cal-cell.today {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .cal-cell.today .day-num {
+            color: #fff;
+        }
+
+        .cal-cell.completed {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .cal-cell.completed .day-num {
+            color: #a7f3d0;
+        }
+
+        .cal-cell .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .dot.workout {
+            background: var(--accent);
+        }
+
+        .dot.rest {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .dot.done {
+            background: #34d399;
+        }
+
+        .cal-cell.selected {
+            border-color: var(--accent);
+            background: rgba(236, 72, 153, 0.12);
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.15);
+        }
+
+        /* Today Badge */
+        .today-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--primary-glow);
+        }
+
+        /* Bottom Details Panel */
+        .day-detail-panel {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .day-detail-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .cal-cell {
+                min-height: 50px;
+            }
+
+            .cal-cell .day-num {
+                font-size: 0.85rem;
+            }
+        }
+
+        .detail-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-title svg {
+            color: var(--primary);
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-item .item-name {
+            color: var(--text-main);
+        }
+
+        .detail-item .item-val {
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .detail-empty {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 1rem 0;
+        }
+
+        /* Toggle done button */
+        .mark-done-btn {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.1);
+            color: #a7f3d0;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .mark-done-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .mark-done-btn.is-done {
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        .mark-done-btn svg {
+            width: 1.1rem;
+            height: 1.1rem;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.l-today {
+            background: var(--primary);
+        }
+
+        .legend-dot.l-workout {
+            background: var(--accent);
+        }
+
+        .legend-dot.l-done {
+            background: #34d399;
+        }
+
+        .legend-dot.l-rest {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="calendar-container">
+        <!-- Top Nav -->
+        <nav class="cal-nav">
+            <a href="index.html" class="cal-nav-back">
+                <i data-lucide="arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </nav>
+
+        <h1 class="cal-page-title">Fitness Calendar</h1>
+        <p class="cal-page-subtitle" style="margin-bottom: 2rem;">Track your workout routine and mark completed days.
+        </p>
+
+        <div class="glass-panel" style="margin-bottom: 0;">
+            <!-- Month Controls -->
+            <div class="month-controls">
+                <span class="month-label" id="month-label">March 2026</span>
+                <div class="month-nav-btns">
+                    <button class="month-btn" id="prev-month"><i data-lucide="chevron-left"></i></button>
+                    <button class="month-btn" id="next-month"><i data-lucide="chevron-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot l-today"></div> Today
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot l-workout"></div> Workout Day
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot l-done"></div> Completed
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot l-rest"></div> Rest Day
+                </div>
+            </div>
+
+            <!-- Calendar Grid -->
+            <div class="cal-grid" id="cal-grid">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+
+        <!-- Day Detail Panel -->
+        <div class="day-detail-panel" id="day-detail-panel" style="display: none;">
+            <div class="glass-panel">
+                <h3 class="detail-title">
+                    <i data-lucide="calendar"></i>
+                    <span id="detail-date-label">March 8, 2026</span>
+                </h3>
+                <div id="detail-workout-list">
+                    <!-- Populated by JS -->
+                </div>
+                <button class="mark-done-btn" id="mark-done-btn" onclick="toggleDone()">
+                    <i data-lucide="check-circle"></i>
+                    <span>Mark as Completed</span>
+                </button>
+            </div>
+            <div class="glass-panel">
+                <h3 class="detail-title">
+                    <i data-lucide="bar-chart-3"></i>
+                    Day Summary
+                </h3>
+                <div class="detail-item">
+                    <span class="item-name">Type</span>
+                    <span class="item-val" id="detail-type">Workout</span>
+                </div>
+                <div class="detail-item">
+                    <span class="item-name">Intensity</span>
+                    <span class="item-val" id="detail-intensity">Medium</span>
+                </div>
+                <div class="detail-item">
+                    <span class="item-name">Est. Duration</span>
+                    <span class="item-val" id="detail-duration">45 mins</span>
+                </div>
+                <div class="detail-item">
+                    <span class="item-name">Status</span>
+                    <span class="item-val" id="detail-status">Pending</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Data ---
+        const today = new Date(2026, 2, 8); // March 8, 2026
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth(); // 0-indexed
+        let selectedDate = null;
+
+        // Completed days stored as key: "YYYY-MM-DD"
+        const completedDays = {};
+
+        // Weekly workout plan (Mon=0, Tue=1 ... Sun=6)
+        const weeklyPlan = {
+            0: { // Monday
+                name: "Full Body Strength",
+                intensity: "Medium",
+                duration: "45 mins",
+                exercises: [
+                    { name: "Goblet Squats", reps: "3 sets x 12 reps" },
+                    { name: "Push-ups", reps: "3 sets x 15 reps" },
+                    { name: "Dumbbell Rows", reps: "3 sets x 12 reps" },
+                    { name: "Plank", reps: "3 sets x 45s" }
+                ]
+            },
+            2: { // Wednesday
+                name: "HIIT Cardio",
+                intensity: "High",
+                duration: "30 mins",
+                exercises: [
+                    { name: "Burpees", reps: "4 sets x 45s" },
+                    { name: "Mountain Climbers", reps: "4 sets x 45s" },
+                    { name: "Jump Squats", reps: "4 sets x 15 reps" },
+                    { name: "High Knees", reps: "4 sets x 45s" }
+                ]
+            },
+            4: { // Friday
+                name: "Upper Body & Core",
+                intensity: "Medium",
+                duration: "40 mins",
+                exercises: [
+                    { name: "Overhead Press", reps: "3 sets x 10 reps" },
+                    { name: "Bicep Curls", reps: "3 sets x 12 reps" },
+                    { name: "Tricep Dips", reps: "3 sets x 12 reps" },
+                    { name: "Russian Twists", reps: "3 sets x 20 reps" }
+                ]
+            }
+        };
+
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const dayHeaders = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+        // --- Render Calendar ---
+        function renderCalendar() {
+            const grid = document.getElementById('cal-grid');
+            grid.innerHTML = '';
+
+            document.getElementById('month-label').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            // Day headers
+            dayHeaders.forEach(d => {
+                grid.insertAdjacentHTML('beforeend', `<div class="cal-grid-header">${d}</div>`);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            let startDay = firstDay.getDay(); // 0=Sun
+            startDay = startDay === 0 ? 6 : startDay - 1; // Convert to Mon-based
+
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            // Empty cells before first day
+            for (let i = 0; i < startDay; i++) {
+                grid.insertAdjacentHTML('beforeend', '<div class="cal-cell empty"></div>');
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(currentYear, currentMonth, d);
+                const dayOfWeek = date.getDay();
+                const mondayBased = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+                const dateKey = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+                const isToday = (d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear());
+                const isWorkout = weeklyPlan.hasOwnProperty(mondayBased);
+                const isCompleted = completedDays[dateKey] === true;
+                const isSelected = selectedDate === dateKey;
+
+                let classes = 'cal-cell';
+                if (isToday) classes += ' today';
+                if (isCompleted) classes += ' completed';
+                if (isSelected) classes += ' selected';
+
+                let dotClass = 'rest';
+                if (isCompleted) dotClass = 'done';
+                else if (isWorkout) dotClass = 'workout';
+
+                let todayBadge = isToday ? '<div class="today-badge"></div>' : '';
+
+                grid.insertAdjacentHTML('beforeend', `
+                    <div class="${classes}" data-date="${dateKey}" data-day="${mondayBased}" onclick="selectDate('${dateKey}', ${mondayBased})">
+                        ${todayBadge}
+                        <span class="day-num">${d}</span>
+                        <div class="dot ${dotClass}"></div>
+                    </div>
+                `);
+            }
+        }
+
+        // --- Select Date ---
+        function selectDate(dateKey, dayOfWeek) {
+            selectedDate = dateKey;
+            renderCalendar();
+
+            const panel = document.getElementById('day-detail-panel');
+            panel.style.display = 'grid';
+
+            // Parse date for label
+            const parts = dateKey.split('-');
+            const dateObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('detail-date-label').textContent = dateObj.toLocaleDateString('en-US', options);
+
+            const workout = weeklyPlan[dayOfWeek];
+            const listContainer = document.getElementById('detail-workout-list');
+            listContainer.innerHTML = '';
+
+            if (workout) {
+                workout.exercises.forEach(ex => {
+                    listContainer.insertAdjacentHTML('beforeend', `
+                        <div class="detail-item">
+                            <span class="item-name">${ex.name}</span>
+                            <span class="item-val">${ex.reps}</span>
+                        </div>
+                    `);
+                });
+                document.getElementById('detail-type').textContent = workout.name;
+                document.getElementById('detail-intensity').textContent = workout.intensity;
+                document.getElementById('detail-duration').textContent = workout.duration;
+            } else {
+                listContainer.innerHTML = '<p class="detail-empty">Rest day — take it easy and recover!</p>';
+                document.getElementById('detail-type').textContent = 'Rest Day';
+                document.getElementById('detail-intensity').textContent = '—';
+                document.getElementById('detail-duration').textContent = '—';
+            }
+
+            // Update status & button
+            const isDone = completedDays[dateKey] === true;
+            document.getElementById('detail-status').textContent = isDone ? '✅ Completed' : 'Pending';
+
+            const btn = document.getElementById('mark-done-btn');
+            if (isDone) {
+                btn.classList.add('is-done');
+                btn.innerHTML = '<i data-lucide="x-circle"></i><span>Undo Completion</span>';
+            } else {
+                btn.classList.remove('is-done');
+                btn.innerHTML = '<i data-lucide="check-circle"></i><span>Mark as Completed</span>';
+            }
+
+            if (window.lucide) lucide.createIcons();
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // --- Toggle Done ---
+        function toggleDone() {
+            if (!selectedDate) return;
+            if (completedDays[selectedDate]) {
+                delete completedDays[selectedDate];
+            } else {
+                completedDays[selectedDate] = true;
+            }
+            const parts = selectedDate.split('-');
+            const dateObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            const dayOfWeek = dateObj.getDay();
+            const mondayBased = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            selectDate(selectedDate, mondayBased);
+            renderCalendar();
+        }
+
+        // --- Month Navigation ---
+        document.getElementById('prev-month').addEventListener('click', () => {
+            currentMonth--;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            selectedDate = null;
+            document.getElementById('day-detail-panel').style.display = 'none';
+            renderCalendar();
+        });
+
+        document.getElementById('next-month').addEventListener('click', () => {
+            currentMonth++;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            selectedDate = null;
+            document.getElementById('day-detail-panel').style.display = 'none';
+            renderCalendar();
+        });
+
+        // Init
+        renderCalendar();
+    </script>
+</body>
+
+</html>

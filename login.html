@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AuraCal</title>
+    <meta name="description" content="Login to AuraCal to track your daily progress and goals.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .login-wrapper {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .auth-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .auth-links a:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .divider::before {
+            margin-right: 1em;
+        }
+
+        .divider::after {
+            margin-left: 1em;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--glass-border-hover);
+        }
+
+        .social-btn svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-header">
+            <h1 class="logo">
+                <i data-lucide="activity" class="logo-icon"></i>
+                Aura<span class="highlight">Cal</span>
+            </h1>
+            <p class="subtitle">Welcome back! Please enter your details.</p>
+        </div>
+
+        <div class="glass-panel">
+            <form action="index.html" method="GET">
+                <div class="input-group">
+                    <label class="input-label" for="email">Email</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                        <i data-lucide="mail" class="unit" style="right: auto; left: 1rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        <i data-lucide="lock" class="unit" style="right: auto; left: 1rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <label
+                        style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;">
+                        <input type="checkbox" style="accent-color: var(--primary);"> Remember me
+                    </label>
+                    <a href="#" style="font-size: 0.85rem; color: var(--primary); text-decoration: none;">Forgot
+                        password?</a>
+                </div>
+
+                <button type="submit" class="submit-btn" style="margin-top: 0;">
+                    <span>Sign In</span>
+                    <i data-lucide="log-in"></i>
+                </button>
+            </form>
+
+            <div class="divider">Or continue with</div>
+
+            <div class="social-login">
+                <button class="social-btn">
+                    <i data-lucide="github"></i>
+                    GitHub
+                </button>
+                <button class="social-btn">
+                    <i data-lucide="chrome"></i>
+                    Google
+                </button>
+            </div>
+
+            <div class="auth-links">
+                Don't have an account? <a href="#">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Quick visual fix for left-aligned icons in input wrapper
+        document.querySelectorAll('.input-wrapper input').forEach(input => {
+            input.style.paddingLeft = '2.5rem';
+        });
+    </script>
+</body>
+
+</html>

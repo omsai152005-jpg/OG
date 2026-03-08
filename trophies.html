@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trophy Room | AuraCal</title>
+    <meta name="description" content="Your legendary achievements and milestones in the AuraCal fitness journey.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            align-items: flex-start;
+            padding-top: 2rem;
+        }
+
+        .trophy-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            z-index: 10;
+        }
+
+        /* Nav */
+        .trophy-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .trophy-nav-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .trophy-nav-back:hover {
+            color: #fff;
+        }
+
+        .trophy-nav-back svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Header */
+        .trophy-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .trophy-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .trophy-icon-box {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .trophy-icon-box svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .trophy-page-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .trophy-page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.15rem;
+        }
+
+        .prestige-box {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+        }
+
+        .prestige-item {
+            text-align: center;
+        }
+
+        .prestige-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .prestige-value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            font-family: var(--font-heading);
+        }
+
+        .prestige-value.gold {
+            color: var(--accent);
+        }
+
+        .prestige-value.white {
+            color: #fff;
+        }
+
+        .prestige-divider {
+            width: 1px;
+            height: 2rem;
+            background: var(--glass-border);
+        }
+
+        /* Section Titles */
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-divider h2 {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .section-divider .line {
+            flex: 1;
+            height: 1px;
+            background: var(--glass-border);
+        }
+
+        /* Trophy Cards */
+        .trophies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 700px) {
+            .trophies-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 450px) {
+            .trophies-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .trophy-card {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.5s, box-shadow 0.5s;
+        }
+
+        .trophy-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .trophy-card.locked {
+            opacity: 0.6;
+        }
+
+        .trophy-card-inner {
+            position: relative;
+            aspect-ratio: 3 / 4;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .trophy-card:hover .trophy-card-inner {
+            border-color: var(--glass-border-hover);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Shine effect */
+        .trophy-card-inner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+            transform: skewX(-12deg);
+            transition: left 0.8s;
+        }
+
+        .trophy-card:hover .trophy-card-inner::after {
+            left: 100%;
+        }
+
+        .tier-badge {
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid;
+        }
+
+        .tier-gold {
+            border-color: rgba(234, 179, 8, 0.3);
+            color: #fbbf24;
+            background: rgba(234, 179, 8, 0.1);
+        }
+
+        .tier-silver {
+            border-color: rgba(148, 163, 184, 0.3);
+            color: #94a3b8;
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        .tier-bronze {
+            border-color: rgba(251, 146, 60, 0.3);
+            color: #fb923c;
+            background: rgba(251, 146, 60, 0.1);
+        }
+
+        .trophy-icon-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.7s;
+            color: #fff;
+        }
+
+        .trophy-card:hover .trophy-icon-circle {
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .trophy-icon-circle.locked {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: var(--text-muted);
+        }
+
+        .trophy-icon-circle svg {
+            width: 36px;
+            height: 36px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .trophy-icon-circle .glow-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .trophy-card-name {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.03em;
+            color: #fff;
+            font-size: 0.95rem;
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        .trophy-card:hover .trophy-card-name {
+            color: var(--accent);
+        }
+
+        .trophy-card-progress {
+            width: 3rem;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .trophy-card-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 1s;
+        }
+
+        .trophy-card-progress-fill.gold {
+            background: #fbbf24;
+        }
+
+        .trophy-card-progress-fill.accent {
+            background: var(--accent);
+        }
+
+        .trophy-card-progress-fill.muted {
+            background: var(--text-muted);
+        }
+
+        /* Badge Grid */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 700px) {
+            .badges-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .badge-card {
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+
+        .badge-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .badge-card.locked {
+            opacity: 0.7;
+        }
+
+        .badge-card-inner {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .badge-card:hover .badge-card-inner {
+            border-color: var(--glass-border-hover);
+        }
+
+        .badge-icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: #fff;
+            transition: transform 0.5s;
+        }
+
+        .badge-card:hover .badge-icon-circle {
+            transform: scale(1.1);
+        }
+
+        .badge-icon-circle.locked {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: var(--text-muted);
+        }
+
+        .badge-icon-circle svg {
+            width: 22px;
+            height: 22px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .badge-icon-circle .glow-inner {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+        }
+
+        .badge-check {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            color: #34d399;
+            animation: badgeBounce 2s infinite;
+        }
+
+        .badge-check svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        @keyframes badgeBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .badge-progress-bar {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.5rem;
+            right: 0.5rem;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .badge-progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 999px;
+        }
+
+        .badge-card-name {
+            margin-top: 0.6rem;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            color: var(--text-muted);
+        }
+
+        .badge-card:not(.locked) .badge-card-name {
+            color: #cbd5e1;
+        }
+
+        /* Empty placeholder badges */
+        .badge-placeholder {
+            aspect-ratio: 1;
+            border-radius: var(--radius-md);
+            border: 2px dashed rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.08);
+        }
+
+        .badge-placeholder svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Quest Footer */
+        .quest-footer {
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.1));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .quest-footer .orb {
+            position: absolute;
+            top: -2rem;
+            right: -2rem;
+            width: 10rem;
+            height: 10rem;
+            background: rgba(99, 102, 241, 0.08);
+            border-radius: 50%;
+        }
+
+        .quest-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-family: var(--font-heading);
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .quest-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .quest-progress-wrap {
+            width: 100%;
+            max-width: 16rem;
+        }
+
+        .quest-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .quest-progress-labels .val {
+            color: #fff;
+        }
+
+        .quest-progress-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .quest-progress-bar {
+            height: 100%;
+            width: 85%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 999px;
+            box-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+        }
+
+        /* Detail Modal */
+        .detail-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s;
+        }
+
+        .detail-overlay.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .detail-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+        }
+
+        .detail-modal {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 420px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: zoomIn 0.3s;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .detail-banner {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            color: #fff;
+        }
+
+        .detail-banner .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.4rem;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .detail-banner .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .detail-banner .close-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .detail-banner .icon-pulse {
+            animation: iconPulse 2s infinite;
+        }
+
+        .detail-banner .icon-pulse svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        @keyframes iconPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        .detail-body {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .detail-rarity {
+            display: inline-block;
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 1rem;
+        }
+
+        .detail-name {
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: var(--font-heading);
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-unlocked {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            border-radius: var(--radius-sm);
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            color: #6ee7b7;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail-unlocked svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .detail-share-btn {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .detail-share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .detail-share-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .detail-progress-box {
+            padding: 1.5rem;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--glass-border);
+        }
+
+        .detail-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-progress-labels .lbl {
+            color: var(--text-muted);
+        }
+
+        .detail-progress-labels .val {
+            color: var(--primary);
+        }
+
+        .detail-progress-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .detail-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 999px;
+            transition: width 1s;
+        }
+
+        .detail-progress-hint {
+            margin-top: 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <div class="trophy-container">
+        <!-- Nav -->
+        <nav class="trophy-nav">
+            <a href="index.html" class="trophy-nav-back">
+                <i data-lucide="arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </nav>
+
+        <!-- Header -->
+        <div class="trophy-header">
+            <div>
+                <div class="trophy-header-left">
+                    <div class="trophy-icon-box"><i data-lucide="crown"></i></div>
+                    <div>
+                        <h1 class="trophy-page-title">The Trophy Room</h1>
+                        <p class="trophy-page-subtitle">Your legendary accomplishments, immortalized.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="prestige-box">
+                <div class="prestige-item">
+                    <div class="prestige-label">Prestige</div>
+                    <div class="prestige-value gold">RANK 1</div>
+                </div>
+                <div class="prestige-divider"></div>
+                <div class="prestige-item">
+                    <div class="prestige-label">Legacy</div>
+                    <div class="prestige-value white">2,400 pts</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trophies -->
+        <section>
+            <div class="section-divider">
+                <h2>Milestone Trophies</h2>
+                <div class="line"></div>
+            </div>
+            <div class="trophies-grid" id="trophies-grid"></div>
+        </section>
+
+        <!-- Badges -->
+        <section>
+            <div class="section-divider">
+                <h2>Skill Badges</h2>
+                <div class="line"></div>
+            </div>
+            <div class="badges-grid" id="badges-grid"></div>
+        </section>
+
+        <!-- Quest Footer -->
+        <div class="quest-footer">
+            <div class="orb"></div>
+            <div style="position:relative; z-index:2;">
+                <div class="quest-title">Next Master Quest</div>
+                <p class="quest-desc">Reach Level 25 to unlock the "Titan of the Iron Vault" Trophy.</p>
+            </div>
+            <div class="quest-progress-wrap" style="position:relative; z-index:2;">
+                <div class="quest-progress-labels">
+                    <span>Exp Progress</span>
+                    <span class="val">85%</span>
+                </div>
+                <div class="quest-progress-track">
+                    <div class="quest-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="detail-overlay hidden" id="detail-overlay">
+        <div class="detail-backdrop" onclick="closeDetail()"></div>
+        <div class="detail-modal">
+            <div class="detail-banner" id="detail-banner">
+                <button class="close-btn" onclick="closeDetail()"><i data-lucide="x"></i></button>
+                <div class="icon-pulse" id="detail-icon"></div>
+            </div>
+            <div class="detail-body">
+                <div class="detail-rarity" id="detail-rarity">—</div>
+                <h2 class="detail-name" id="detail-name">—</h2>
+                <p class="detail-desc" id="detail-desc">—</p>
+                <div id="detail-status"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Data ---
+        const TROPHIES = [
+            {
+                id: 'weight_milestone', name: 'Titan Cup',
+                description: 'Hit your primary weight goal for the first time.',
+                icon: 'trophy', tier: 'Gold',
+                gradient: 'linear-gradient(135deg, #fbbf24, #d97706)',
+                unlocked: true, progress: 100, date: 'March 2026'
+            },
+            {
+                id: 'climb_100', name: 'Summit Medal',
+                description: 'Complete 100 days of consistent logging.',
+                icon: 'mountain', tier: 'Silver',
+                gradient: 'linear-gradient(135deg, #94a3b8, #475569)',
+                unlocked: false, progress: 72
+            },
+            {
+                id: 'community_hero', name: 'Mentor Plate',
+                description: 'Help 10 new members with their meal plans.',
+                icon: 'medal', tier: 'Bronze',
+                gradient: 'linear-gradient(135deg, #fb923c, #c2410c)',
+                unlocked: false, progress: 30
+            }
+        ];
+
+        const BADGES = [
+            {
+                id: 'first_step', name: 'First Blood',
+                description: 'Log your first meal of the journey.',
+                icon: 'flame',
+                gradient: 'linear-gradient(135deg, #f97316, #e11d48)',
+                unlocked: true, progress: 100, rarity: 'Common'
+            },
+            {
+                id: 'streak_7', name: 'Iron Will',
+                description: 'Maintain a 7-day tracking streak.',
+                icon: 'zap',
+                gradient: 'linear-gradient(135deg, #eab308, #d97706)',
+                unlocked: true, progress: 100, rarity: 'Rare'
+            },
+            {
+                id: 'clean_eater', name: "Nature's Own",
+                description: 'Log 50 whole food items.',
+                icon: 'award',
+                gradient: 'linear-gradient(135deg, #34d399, #0d9488)',
+                unlocked: false, progress: 65, rarity: 'Epic'
+            },
+            {
+                id: 'hydration', name: 'Aqua Master',
+                description: 'Log 30 days of 3L+ water intake.',
+                icon: 'cup-soda',
+                gradient: 'linear-gradient(135deg, #38bdf8, #6366f1)',
+                unlocked: false, progress: 40, rarity: 'Rare'
+            },
+            {
+                id: 'protein_king', name: 'Protein King',
+                description: 'Hit 120g+ protein for 14 consecutive days.',
+                icon: 'shield-check',
+                gradient: 'linear-gradient(135deg, #a78bfa, #7c3aed)',
+                unlocked: false, progress: 55, rarity: 'Epic'
+            },
+            {
+                id: 'scanner', name: 'Eagle Eye',
+                description: 'Use the food scanner 25 times.',
+                icon: 'target',
+                gradient: 'linear-gradient(135deg, #f472b6, #db2777)',
+                unlocked: false, progress: 20, rarity: 'Common'
+            }
+        ];
+
+        // --- Render Trophies ---
+        function renderTrophies() {
+            const grid = document.getElementById('trophies-grid');
+            grid.innerHTML = TROPHIES.map(t => {
+                const tierClass = t.tier === 'Gold' ? 'tier-gold' : t.tier === 'Silver' ? 'tier-silver' : 'tier-bronze';
+                const fillClass = t.unlocked ? (t.tier === 'Gold' ? 'gold' : 'accent') : 'muted';
+                return `
+                <div class="trophy-card ${t.unlocked ? '' : 'locked'}" onclick="showDetail('trophy', '${t.id}')">
+                    <div class="trophy-card-inner">
+                        <span class="tier-badge ${tierClass}">${t.tier} Tier</span>
+                        <div class="trophy-icon-circle ${t.unlocked ? '' : 'locked'}" style="${t.unlocked ? 'background:' + t.gradient : ''}">
+                            <i data-lucide="${t.icon}"></i>
+                            <div class="glow-inner"></div>
+                        </div>
+                        <div style="text-align:center;">
+                            <div class="trophy-card-name">${t.name}</div>
+                            <div class="trophy-card-progress">
+                                <div class="trophy-card-progress-fill ${fillClass}" style="width:${t.unlocked ? 100 : t.progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- Render Badges ---
+        function renderBadges() {
+            const grid = document.getElementById('badges-grid');
+            let html = BADGES.map(b => `
+                <div class="badge-card ${b.unlocked ? '' : 'locked'}" onclick="showDetail('badge', '${b.id}')">
+                    <div class="badge-card-inner">
+                        <div class="badge-icon-circle ${b.unlocked ? '' : 'locked'}" style="${b.unlocked ? 'background:' + b.gradient : ''}">
+                            ${b.unlocked
+                    ? `<i data-lucide="${b.icon}"></i>`
+                    : `<i data-lucide="lock"></i>`
+                }
+                            <div class="glow-inner"></div>
+                        </div>
+                        ${b.unlocked
+                    ? `<div class="badge-check"><i data-lucide="check-circle-2"></i></div>`
+                    : `<div class="badge-progress-bar"><div class="badge-progress-fill" style="width:${b.progress}%"></div></div>`
+                }
+                    </div>
+                    <div class="badge-card-name">${b.name}</div>
+                </div>
+            `).join('');
+
+            // Placeholder badges
+            for (let i = 0; i < 3; i++) {
+                html += `<div><div class="badge-placeholder"><i data-lucide="star"></i></div></div>`;
+            }
+
+            grid.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // --- Detail Modal ---
+        function showDetail(type, id) {
+            const item = type === 'trophy'
+                ? TROPHIES.find(t => t.id === id)
+                : BADGES.find(b => b.id === id);
+            if (!item) return;
+
+            const overlay = document.getElementById('detail-overlay');
+            const banner = document.getElementById('detail-banner');
+            const iconDiv = document.getElementById('detail-icon');
+
+            banner.style.background = item.unlocked ? item.gradient : 'linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02))';
+            iconDiv.innerHTML = `<i data-lucide="${item.icon}"></i>`;
+
+            document.getElementById('detail-rarity').textContent = (item.tier || item.rarity) + ' Recognition';
+            document.getElementById('detail-name').textContent = item.name;
+            document.getElementById('detail-desc').textContent = item.description;
+
+            const statusDiv = document.getElementById('detail-status');
+            if (item.unlocked) {
+                statusDiv.innerHTML = `
+                    <div class="detail-unlocked">
+                        <i data-lucide="check-circle-2"></i>
+                        Achievement Unlocked${item.date ? ' · ' + item.date : ''}
+                    </div>
+                    <button class="detail-share-btn">
+                        <i data-lucide="share-2"></i>
+                        Share Achievement
+                    </button>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="detail-progress-box">
+                        <div class="detail-progress-labels">
+                            <span class="lbl">Quest Progress</span>
+                            <span class="val">${item.progress}%</span>
+                        </div>
+                        <div class="detail-progress-track">
+                            <div class="detail-progress-fill" style="width:${item.progress}%"></div>
+                        </div>
+                        <div class="detail-progress-hint">Keep pushing to unlock this legend</div>
+                    </div>
+                `;
+            }
+
+            overlay.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-overlay').classList.add('hidden');
+        }
+
+        // Init
+        renderTrophies();
+        renderBadges();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCal | Premium Calorie Calculator</title>
+    <meta name="description"
+        content="Calculate your daily calorie needs and macronutrient breakdown with our premium calorie calculator.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="glow glow-3"></div>
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
+                <a href="tracker.html"
+                    style="display:flex; align-items:center; gap:0.4rem; color:var(--text-muted); text-decoration:none; font-size:0.9rem; padding:0.4rem 0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:8px; transition:all 0.3s;">
+                    <i data-lucide="dumbbell"></i>
+                    Food Tracker
+                </a>
+                <a href="calendar.html"
+                    style="display:flex; align-items:center; gap:0.4rem; color:var(--text-muted); text-decoration:none; font-size:0.9rem; padding:0.4rem 0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:8px; transition:all 0.3s;">
+                    <i data-lucide="calendar"></i>
+                    Calendar
+                </a>
+                <a href="profile.html"
+                    style="display:flex; align-items:center; gap:0.4rem; color:var(--text-muted); text-decoration:none; font-size:0.9rem; padding:0.4rem 0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:8px; transition:all 0.3s;">
+                    <i data-lucide="user-circle"></i>
+                    Profile
+                </a>
+                <a href="trophies.html"
+                    style="display:flex; align-items:center; gap:0.4rem; color:var(--text-muted); text-decoration:none; font-size:0.9rem; padding:0.4rem 0.8rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:8px; transition:all 0.3s;">
+                    <i data-lucide="trophy"></i>
+                    Trophies
+                </a>
+            </div>
+            <h1 class="logo">
+                <i data-lucide="activity" class="logo-icon"></i>
+                Aura<span class="highlight">Cal</span>
+            </h1>
+            <p class="subtitle">Discover your personalized energy blueprint</p>
+        </header>
+
+        <div class="app-layout">
+            <div class="glass-panel form-panel">
+                <form id="calorie-form" class="calculator-form">
+
+                    <div class="form-section">
+                        <h2 class="section-title">Personal Details</h2>
+
+                        <div class="input-group">
+                            <label class="input-label">Gender</label>
+                            <div class="radio-group">
+                                <label class="radio-card selected">
+                                    <input type="radio" name="gender" value="male" checked>
+                                    <i data-lucide="user"></i>
+                                    <span>Male</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="gender" value="female">
+                                    <i data-lucide="user"></i>
+                                    <span>Female</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label class="input-label" for="age">Age</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="age" name="age" min="15" max="100" value="25" required>
+                                    <span class="unit">years</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-row unit-toggle-row">
+                            <div class="input-group">
+                                <label class="input-label">System</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="unit-toggle" class="toggle-input">
+                                    <label for="unit-toggle" class="toggle-label">
+                                        <span class="toggle-text metric active">Metric</span>
+                                        <span class="toggle-text imperial">Imperial</span>
+                                        <div class="toggle-slider"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <div class="input-group" id="height-metric-group">
+                                <label class="input-label" for="height">Height</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="height" name="height" min="100" max="250" value="175">
+                                    <span class="unit">cm</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group hidden" id="height-imperial-group">
+                                <label class="input-label">Height</label>
+                                <div class="multi-input">
+                                    <div class="input-wrapper">
+                                        <input type="number" id="height-ft" name="height-ft" min="3" max="8" value="5">
+                                        <span class="unit">ft</span>
+                                    </div>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="height-in" name="height-in" min="0" max="11" value="9">
+                                        <span class="unit">in</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label" for="weight">Weight</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="weight" name="weight" min="30" max="300" value="70">
+                                    <span class="unit" id="weight-unit">kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2 class="section-title">Lifestyle & Goals</h2>
+
+                        <div class="input-group">
+                            <label class="input-label" for="activity">Activity Level</label>
+                            <div class="select-wrapper">
+                                <select id="activity" name="activity">
+                                    <option value="1.2">Sedentary (Little to no exercise)</option>
+                                    <option value="1.375">Lightly Active (Exercise 1-3 days/week)</option>
+                                    <option value="1.55" selected>Moderately Active (Exercise 3-5 days/week)</option>
+                                    <option value="1.725">Very Active (Exercise 6-7 days/week)</option>
+                                    <option value="1.9">Super Active (Physical job + exercise)</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="select-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label" for="goal">Primary Goal</label>
+                            <div class="radio-segments">
+                                <label class="segment-label">
+                                    <input type="radio" name="goal" value="lose">
+                                    <span>Lose Weight</span>
+                                </label>
+                                <label class="segment-label selected">
+                                    <input type="radio" name="goal" value="maintain" checked>
+                                    <span>Maintain</span>
+                                </label>
+                                <label class="segment-label">
+                                    <input type="radio" name="goal" value="gain">
+                                    <span>Gain Muscle</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <span>Calculate Needs</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass-panel results-panel">
+                <div id="empty-state" class="empty-state">
+                    <div class="pulse-icon">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h3>Waiting for data</h3>
+                    <p>Fill out the form and hit calculate to see your optimal caloric intake.</p>
+                </div>
+
+                <div id="results-state" class="results-state hidden">
+                    <div class="results-header">
+                        <h2>Your Results</h2>
+                        <button id="reset-btn" class="icon-btn" aria-label="Reset Calculator">
+                            <i data-lucide="rotate-ccw"></i>
+                        </button>
+                    </div>
+
+                    <div class="primary-result">
+                        <span class="result-label">Daily Target</span>
+                        <div class="result-value">
+                            <span id="target-calories">0</span>
+                            <span class="result-unit">kcal</span>
+                        </div>
+                        <div class="result-badge" id="goal-badge">Maintenance</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <i data-lucide="activity" class="stat-icon"></i>
+                            <div class="stat-info">
+                                <span class="stat-title">BMR</span>
+                                <span class="stat-val"><span id="bmr-val">0</span> kcal</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i data-lucide="flame" class="stat-icon highlight-icon"></i>
+                            <div class="stat-info">
+                                <span class="stat-title">TDEE</span>
+                                <span class="stat-val"><span id="tdee-val">0</span> kcal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="macros-section">
+                        <h3>Recommended Macros</h3>
+
+                        <div class="macro-bars">
+                            <div class="macro-bar-container">
+                                <div class="macro-header">
+                                    <span class="macro-name">Protein</span>
+                                    <span class="macro-val" id="protein-val">0g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill protein-fill" style="width: 30%"></div>
+                                </div>
+                                <span class="macro-pct">30%</span>
+                            </div>
+
+                            <div class="macro-bar-container">
+                                <div class="macro-header">
+                                    <span class="macro-name">Carbs</span>
+                                    <span class="macro-val" id="carbs-val">0g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill carbs-fill" style="width: 40%"></div>
+                                </div>
+                                <span class="macro-pct">40%</span>
+                            </div>
+
+                            <div class="macro-bar-container">
+                                <div class="macro-header">
+                                    <span class="macro-name">Fats</span>
+                                    <span class="macro-val" id="fats-val">0g</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill fats-fill" style="width: 30%"></div>
+                                </div>
+                                <span class="macro-pct">30%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-section" id="workout-section">
+                        <h3>Recommended Workout Plan</h3>
+                        <p class="workout-subtitle" id="workout-subtitle">Based on your goals</p>
+                        <div class="workout-grid" id="workout-grid">
+                            <!-- Workout cards will be added dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Extra Dashboard full-width section -->
+        <div id="extra-dashboard" class="extra-dashboard hidden">
+            <!-- Badges Panel -->
+            <div class="glass-panel dashboard-panel">
+                <h2 class="section-title">
+                    <i data-lucide="award"></i>
+                    Milestones & Badges
+                </h2>
+                <div class="badges-grid">
+                    <div class="badge-card active">
+                        <div class="badge-icon"><i data-lucide="flag"></i></div>
+                        <div class="badge-info">
+                            <h4>First Step</h4>
+                            <p>Plan Created</p>
+                        </div>
+                    </div>
+                    <div class="badge-card locked">
+                        <div class="badge-icon"><i data-lucide="flame"></i></div>
+                        <div class="badge-info">
+                            <h4>On Fire</h4>
+                            <p>3 Day Streak</p>
+                        </div>
+                    </div>
+                    <div class="badge-card locked">
+                        <div class="badge-icon"><i data-lucide="target"></i></div>
+                        <div class="badge-info">
+                            <h4>Nutritionist</h4>
+                            <p>Macros Hit</p>
+                        </div>
+                    </div>
+                    <div class="badge-card locked">
+                        <div class="badge-icon"><i data-lucide="trophy"></i></div>
+                        <div class="badge-info">
+                            <h4>Champion</h4>
+                            <p>Goal Reached</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Routine Calendar -->
+            <div class="glass-panel dashboard-panel">
+                <h2 class="section-title">
+                    <i data-lucide="calendar"></i>
+                    Weekly Routine
+                </h2>
+                <div class="calendar-wrapper" id="calendar-wrapper">
+                    <!-- Populated dynamically by JS based on workout plan -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chat Bot UI -->
+    <div id="chatbot-container" class="chatbot-container closed">
+        <div class="chatbot-header" id="chatbot-header">
+            <div class="chatbot-title">
+                <i data-lucide="message-square"></i>
+                <span>Aura Coach</span>
+            </div>
+            <button class="chatbot-toggle" id="chatbot-toggle">
+                <i data-lucide="chevron-up" id="chatbot-toggle-icon"></i>
+            </button>
+        </div>
+        <div class="chatbot-body" id="chatbot-body">
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    Hello! I am Aura Coach. Ask me any nutrition or workout questions based on your results!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask about protein, exercises, etc..." />
+                <button id="chat-send">
+                    <i data-lucide="send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Viewer Modal -->
+    <div class="exercise-img-modal hidden" id="exercise-img-modal">
+        <div class="exercise-img-backdrop" onclick="closeExerciseImg()"></div>
+        <div class="exercise-img-content" style="max-width:520px;">
+            <button class="exercise-img-close" onclick="closeExerciseImg()">
+                <i data-lucide="x"></i>
+            </button>
+
+            <!-- Tab Switcher -->
+            <div id="exercise-tabs"
+                style="display:flex; background:rgba(0,0,0,0.4); border-bottom:1px solid rgba(255,255,255,0.08);">
+                <button id="tab-img" onclick="switchTab('img')"
+                    style="flex:1; padding:0.7rem; border:none; background:transparent; color:#fff; font-family:var(--font-heading); font-weight:700; font-size:0.8rem; cursor:pointer; border-bottom:2px solid var(--primary); display:flex; align-items:center; justify-content:center; gap:0.4rem;">
+                    <i data-lucide="image" style="width:14px;height:14px;"></i> Reference
+                </button>
+                <button id="tab-vid" onclick="switchTab('vid')"
+                    style="flex:1; padding:0.7rem; border:none; background:transparent; color:var(--text-muted); font-family:var(--font-heading); font-weight:700; font-size:0.8rem; cursor:pointer; border-bottom:2px solid transparent; display:flex; align-items:center; justify-content:center; gap:0.4rem;">
+                    <i data-lucide="play-circle" style="width:14px;height:14px;"></i> Tutorial Video
+                </button>
+            </div>
+
+            <!-- Image Panel -->
+            <div id="panel-img">
+                <img id="exercise-img-src" src="" alt="Exercise Reference" style="width:100%; display:block;">
+            </div>
+
+            <!-- Video Panel -->
+            <div id="panel-vid" style="display:none; aspect-ratio:16/9; background:#000;">
+                <iframe id="exercise-video-frame" width="100%" height="100%" src="" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen style="display:block;"></iframe>
+            </div>
+
+            <div class="exercise-img-label" id="exercise-img-label">Exercise</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+
+        let currentVid = '';
+
+        function showExerciseImg(img, name, vid) {
+            if (!img && !vid) return;
+            currentVid = vid || '';
+
+            document.getElementById('exercise-img-src').src = img || '';
+            document.getElementById('exercise-img-label').textContent = name;
+
+            // Reset to image tab
+            switchTab('img');
+
+            // Show/hide video tab based on availability
+            const vidTab = document.getElementById('tab-vid');
+            if (vid) {
+                vidTab.style.display = 'flex';
+            } else {
+                vidTab.style.display = 'none';
+            }
+
+            document.getElementById('exercise-img-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function switchTab(tab) {
+            const imgPanel = document.getElementById('panel-img');
+            const vidPanel = document.getElementById('panel-vid');
+            const tabImg = document.getElementById('tab-img');
+            const tabVid = document.getElementById('tab-vid');
+            const iframe = document.getElementById('exercise-video-frame');
+
+            if (tab === 'img') {
+                imgPanel.style.display = 'block';
+                vidPanel.style.display = 'none';
+                tabImg.style.borderBottomColor = 'var(--primary)';
+                tabImg.style.color = '#fff';
+                tabVid.style.borderBottomColor = 'transparent';
+                tabVid.style.color = 'var(--text-muted)';
+                // Stop video
+                iframe.src = '';
+            } else {
+                imgPanel.style.display = 'none';
+                vidPanel.style.display = 'block';
+                tabVid.style.borderBottomColor = 'var(--accent)';
+                tabVid.style.color = '#fff';
+                tabImg.style.borderBottomColor = 'transparent';
+                tabImg.style.color = 'var(--text-muted)';
+                // Load video
+                if (currentVid) {
+                    iframe.src = `https://www.youtube.com/embed/${currentVid}?autoplay=1&rel=0`;
+                }
+            }
+        }
+
+        function closeExerciseImg() {
+            document.getElementById('exercise-img-modal').classList.add('hidden');
+            // Stop video playback
+            document.getElementById('exercise-video-frame').src = '';
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeExerciseImg();
+        });
+    </script>
+</body>
+
+</html>
